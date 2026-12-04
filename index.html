@@ -1082,7 +1082,7 @@
     <!-- Active View Container (themed per tab) -->
     <div class="view-frame" id="view-frame">
       <div class="view-banner">
-        <h2 id="view-banner-title">🏠 Squad Overview</h2>
+        <h2 id="view-banner-title">👥 Squad Overview</h2>
         <span class="view-tag" id="view-banner-tag">Fund Pool &amp; Sync</span>
       </div>
 
@@ -1767,7 +1767,7 @@
 
     function getAllTabDescriptors() {
       const list = [
-        { key: "overview", label: "🏠 Overview" },
+        { key: "overview", label: "👥 Overview" },
         { key: "backlog", label: "📋 SquadBacklog" },
         { key: "routines", label: "🔁 RoutineResponsibilities" }
       ];
@@ -1790,10 +1790,10 @@
       clusterBar.innerHTML = "";
 
       const clusterDefs = [
-        { id: "household", label: "🏠 Squad", defaultTab: "overview" },
+        { id: "household", label: "👥 Squad", defaultTab: "overview" },
         {
           id: "members",
-          label: `👤 Players (${state.members.length}/${MAX_PLAYERS})`,
+          label: `👤 Players (${state.members.length})`,
           defaultTab: `member:${state.members[0].slotId}`
         },
         { id: "setup", label: "⚙ Setup & Tools", defaultTab: "settings" }
@@ -1886,7 +1886,7 @@
       const bannerTitle = document.getElementById("view-banner-title");
       const bannerTag = document.getElementById("view-banner-tag");
       if (state.activeTab === "overview") {
-        bannerTitle.textContent = "🏠 Squad Overview";
+        bannerTitle.textContent = "👥 Squad Overview";
         bannerTag.textContent = "Fund Pool & Sync";
       } else if (state.activeTab === "backlog") {
         bannerTitle.textContent = "📋 SquadBacklog";
