@@ -79,29 +79,26 @@
       object-position: center;
     }
 
-    /* 2-Tier Arcade Cluster Navigation */
+    /* Connected Folder-Drawer Navigation */
     .nav-shell {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0;
     }
 
     .cluster-segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: var(--bg-panel);
-      border: 2px solid var(--border);
-      padding: 4px;
-      border-radius: 14px;
-      gap: 4px;
-      box-shadow: 0 4px 0 #0b0a18;
+      gap: 6px;
+      padding: 0 4px;
     }
 
     .cluster-pill {
-      border: 2px solid transparent;
-      background: transparent;
-      border-radius: 10px;
-      padding: 9px 10px;
+      border: 2px solid var(--border);
+      border-bottom: none;
+      background: #181630;
+      border-radius: 12px 12px 0 0;
+      padding: 10px 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
       font-weight: 800;
@@ -112,24 +109,47 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      margin-bottom: -2px;
     }
 
     .cluster-pill:hover {
       color: #ffffff;
+      background: var(--bg-panel);
     }
 
     .cluster-pill.active {
-      background: var(--surface-soft);
+      background: var(--surface);
       color: var(--gold);
       border-color: var(--gold);
-      box-shadow: 0 2px 0 #0b0a18;
+      border-bottom: 2px solid var(--surface);
+      position: relative;
+      z-index: 2;
+    }
+
+    .subtab-tray {
+      background: var(--surface);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 0 #0b0a18;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subtab-tray-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
     }
 
     .subtab-strip {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 0 2px;
     }
 
     .folder-tab {
@@ -603,6 +623,18 @@
     }
 
     /* Settings Grids & Tables */
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .three-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .settings-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -989,10 +1021,13 @@
       />
     </header>
 
-    <!-- Calm 2-Tier Cluster Navigation -->
+    <!-- Connected Folder-Drawer Navigation -->
     <nav class="nav-shell" aria-label="TaskCoinage Views">
       <div class="cluster-segmented" id="cluster-bar"></div>
-      <div class="subtab-strip" id="folder-tabs"></div>
+      <div class="subtab-tray">
+        <div class="subtab-tray-label" id="subtab-tray-label">Household › Views</div>
+        <div class="subtab-strip" id="folder-tabs"></div>
+      </div>
     </nav>
 
     <!-- Active View Container (themed per tab) -->
@@ -1090,8 +1125,8 @@
               </select>
               <select id="backlog-level" aria-label="Backlog ChallengeLevel">
                 <option value="1">ChallengeLevel 1 · Light</option>
-                <option value="2">ChallengeLevel 2 · Steady</option>
-                <option value="3">ChallengeLevel 3 · Stretch</option>
+                <option value="2">ChallengeLevel 2 · Medium</option>
+                <option value="3">ChallengeLevel 3 · Hard</option>
               </select>
               <button type="submit" class="btn-add">+ Add to Backlog</button>
             </div>
@@ -1129,26 +1164,37 @@
                 aria-label="Master routine scope"
               />
             </div>
-            <div class="form-row">
-              <select id="master-frequency" aria-label="Frequency">
-                <option value="Daily">Daily</option>
-                <option value="Twice Daily">Twice Daily</option>
-                <option value="Weekdays">Weekdays</option>
-                <option value="Weekly">Weekly</option>
-                <option value="Sundays">Sundays</option>
-              </select>
-              <select id="master-minutes" aria-label="Default duration">
-                <option value="5">5 min</option>
-                <option value="10">10 min</option>
-                <option value="15">15 min</option>
-                <option value="20">20 min</option>
-                <option value="30">30 min</option>
-              </select>
-              <select id="master-level" aria-label="Default ChallengeLevel">
-                <option value="1">Level 1 · Light</option>
-                <option value="2">Level 2 · Steady</option>
-                <option value="3">Level 3 · Stretch</option>
-              </select>
+            <div class="three-col-grid">
+              <div class="setting-field">
+                <label for="master-frequency">Frequency</label>
+                <select id="master-frequency">
+                  <option value="Daily">Daily</option>
+                  <option value="Twice Daily">Twice Daily</option>
+                  <option value="Weekdays">Weekdays</option>
+                  <option value="Weekly">Weekly</option>
+                  <option value="Sundays">Sundays</option>
+                </select>
+              </div>
+              <div class="setting-field">
+                <label for="master-minutes">Duration</label>
+                <select id="master-minutes">
+                  <option value="5">5 min</option>
+                  <option value="10">10 min</option>
+                  <option value="15">15 min</option>
+                  <option value="20">20 min</option>
+                  <option value="30">30 min</option>
+                </select>
+              </div>
+              <div class="setting-field">
+                <label for="master-level">Complexity</label>
+                <select id="master-level">
+                  <option value="1">Level 1 · Light</option>
+                  <option value="2">Level 2 · Medium</option>
+                  <option value="3">Level 3 · Hard</option>
+                </select>
+              </div>
+            </div>
+            <div>
               <button type="submit" class="btn-add">+ Add Routine</button>
             </div>
           </form>
@@ -1208,8 +1254,8 @@
               </select>
               <select id="task-level" aria-label="ChallengeLevel">
                 <option value="1">ChallengeLevel 1 · Light</option>
-                <option value="2">ChallengeLevel 2 · Steady</option>
-                <option value="3">ChallengeLevel 3 · Stretch</option>
+                <option value="2">ChallengeLevel 2 · Medium</option>
+                <option value="3">ChallengeLevel 3 · Hard</option>
               </select>
             </div>
             <label class="checkbox-row">
@@ -1392,8 +1438,8 @@
 
     const CHALLENGE_LEVELS = {
       1: { label: "ChallengeLevel 1 · Light", pillClass: "pill-l1" },
-      2: { label: "ChallengeLevel 2 · Steady", pillClass: "pill-l2" },
-      3: { label: "ChallengeLevel 3 · Stretch", pillClass: "pill-l3" }
+      2: { label: "ChallengeLevel 2 · Medium", pillClass: "pill-l2" },
+      3: { label: "ChallengeLevel 3 · Hard", pillClass: "pill-l3" }
     };
 
     const DEFAULT_MEMBERS = [
@@ -1692,23 +1738,27 @@
         clusterBar.appendChild(btn);
       });
 
+      const trayLabel = document.getElementById("subtab-tray-label");
       const subStrip = document.getElementById("folder-tabs");
       subStrip.innerHTML = "";
 
       let subTabs = [];
       if (activeCluster === "household") {
+        trayLabel.textContent = "↳ Household Views";
         subTabs = [
           { key: "overview", label: "Overview" },
           { key: "backlog", label: "HouseholdBacklog" },
           { key: "routines", label: "RoutineResponsibilities" }
         ];
       } else if (activeCluster === "members") {
+        trayLabel.textContent = "↳ Household Members";
         subTabs = state.members.map((m) => ({
           key: `member:${m.slotId}`,
           label: getMemberDisplayName(m),
           ageTag: m.ageGroup.split(" ")[0]
         }));
       } else {
+        trayLabel.textContent = "↳ Setup & Tools";
         subTabs = [
           { key: "add-member", label: "+AddHouseholdMember" },
           { key: "settings", label: "HouseholdSettings" }
