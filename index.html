@@ -373,6 +373,88 @@
       color: var(--gold);
     }
 
+    /* Journey Track & Goal Cards */
+    .journey-track-wrap {
+      margin: 10px 0 8px;
+      padding: 12px 10px 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .journey-track {
+      position: relative;
+      height: 12px;
+      background: #14132a;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      margin: 14px 12px 6px;
+    }
+
+    .journey-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green-accent) 0%, var(--gold) 100%);
+      transition: width 0.3s ease;
+    }
+
+    .journey-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-panel);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: left 0.3s ease;
+    }
+
+    .journey-finish {
+      position: absolute;
+      right: -10px;
+      top: -22px;
+      font-size: 0.95rem;
+    }
+
+    .journey-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .player-subnav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .player-subbtn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .player-subbtn.active {
+      background: var(--surface);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
     /* Squad Fund Pool Hero */
     .fund-card {
       background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
@@ -1275,8 +1357,62 @@
         </section>
       </div>
 
+      <!-- TAB 3B: SquadGoals -->
+      <div class="tab-view" id="view-squad-goals" style="display: none;">
+        <section class="section-card" aria-label="Add Squad Goal">
+          <div class="section-title">
+            <span>Add SquadGoal</span>
+            <span class="badge-count">Shared Squad Targets</span>
+          </div>
+          <form class="add-form" id="squad-goal-form">
+            <div class="form-row">
+              <input
+                type="text"
+                id="squad-goal-name"
+                placeholder="Goal name (e.g., Summer Beach Weekend)"
+                aria-label="Squad goal name"
+              />
+              <input
+                type="text"
+                id="squad-goal-note"
+                placeholder="Notes (optional)"
+                aria-label="Squad goal notes"
+              />
+            </div>
+            <div class="settings-grid">
+              <div class="setting-field">
+                <label for="squad-goal-target">Target Amount</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="squad-goal-target"
+                  value="$0.00"
+                />
+              </div>
+              <div class="setting-field" style="display:flex;align-items:flex-end;">
+                <button type="submit" class="btn-add" style="width:100%;">+ Add SquadGoal</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="section-card" aria-label="Squad Goals Journey">
+          <div class="section-title">
+            <span>Active SquadGoals</span>
+            <span class="badge-count" id="squad-goals-count">0 goals</span>
+          </div>
+          <div class="template-list" id="squad-goals-list"></div>
+        </section>
+      </div>
+
       <!-- TAB 4..N: Individual Household Member View -->
       <div class="tab-view" id="view-member" style="display: none;">
+        <div class="player-subnav" role="tablist" aria-label="Player Sections">
+          <button type="button" class="player-subbtn active" id="player-tab-tasks">📋 Tasks &amp; Bank</button>
+          <button type="button" class="player-subbtn" id="player-tab-goals">🎯 PlayerGoals</button>
+        </div>
+
+        <div id="player-tasks-section" style="display:flex;flex-direction:column;gap:16px;">
         <section class="bank-card" aria-label="Coin Bank">
           <div class="bank-stats">
             <div class="label" id="bank-label">adult1 · Uncollected Bank</div>
@@ -1351,6 +1487,44 @@
           </div>
           <div id="payout-history"></div>
         </section>
+        </div>
+
+        <div id="player-goals-section" style="display:none;flex-direction:column;gap:16px;">
+          <section class="section-card" aria-label="Add Player Goal">
+            <div class="section-title">
+              <span id="player-goal-heading">Add PlayerGoal</span>
+              <span class="badge-count">Personal Target</span>
+            </div>
+            <form class="add-form" id="player-goal-form">
+              <div class="form-row">
+                <input
+                  type="text"
+                  id="player-goal-name"
+                  placeholder="Personal goal (e.g., Movie Pre-Order Ticket)"
+                  aria-label="Player goal name"
+                />
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="player-goal-target"
+                  value="$0.00"
+                  aria-label="Player goal target amount"
+                />
+              </div>
+              <div>
+                <button type="submit" class="btn-add">+ Add PlayerGoal</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="section-card" aria-label="Player Goals Journey">
+            <div class="section-title">
+              <span id="player-goals-list-heading">PlayerGoals Journey</span>
+              <span class="badge-count" id="player-goals-count">0 goals</span>
+            </div>
+            <div class="template-list" id="player-goals-list"></div>
+          </section>
+        </div>
       </div>
 
       <!-- TAB +AddPlayer -->
@@ -1552,6 +1726,35 @@
       }
     ];
 
+    const DEFAULT_PLAYER_ICONS = ["🪙", "⚡", "🌟", "🚀", "🎮", "🛡️", "🏆", "🦊", "🐉"];
+
+    const DEFAULT_SQUAD_GOALS = [
+      {
+        id: "sg-beach",
+        name: "Summer Beach Weekend",
+        note: "Family beach trip target",
+        targetCents: 20000,
+        savedCents: 5000
+      },
+      {
+        id: "sg-lights",
+        name: "Winter Light-Show Trip",
+        note: "Seasonal holiday lights outing",
+        targetCents: 6000,
+        savedCents: 1500
+      }
+    ];
+
+    const DEFAULT_PLAYER_GOALS = [
+      {
+        id: "pg-1",
+        memberSlotId: "player1",
+        name: "Avengers: Doomsday Pre-Order Ticket",
+        targetCents: 2500,
+        savedCents: 500
+      }
+    ];
+
     const DEFAULT_BACKLOG = [
       {
         id: "bl-1",
@@ -1566,6 +1769,7 @@
       overview: "amber",
       backlog: "teal",
       routines: "indigo",
+      "squad-goals": "emerald",
       "member:player1": "sky",
       "member:player2": "violet",
       "member:player3": "emerald",
@@ -1600,6 +1804,7 @@
     }
 
     let state = loadState();
+    let playerSubTab = "tasks";
 
     function loadState() {
       try {
@@ -1625,6 +1830,8 @@
               backlog: Array.isArray(parsed.backlog)
                 ? parsed.backlog
                 : DEFAULT_BACKLOG.map((b) => ({ ...b })),
+              squadGoals: Array.isArray(parsed.squadGoals) ? parsed.squadGoals : DEFAULT_SQUAD_GOALS.map((g) => ({ ...g })),
+              playerGoals: Array.isArray(parsed.playerGoals) ? parsed.playerGoals : DEFAULT_PLAYER_GOALS.map((g) => ({ ...g })),
               payouts: Array.isArray(parsed.payouts) ? parsed.payouts : []
             };
           }
@@ -1652,6 +1859,8 @@
         habits: initialHabits,
         templates: DEFAULT_MASTER_ROUTINES.map((t) => ({ ...t })),
         backlog: DEFAULT_BACKLOG.map((b) => ({ ...b })),
+        squadGoals: DEFAULT_SQUAD_GOALS.map((g) => ({ ...g })),
+        playerGoals: DEFAULT_PLAYER_GOALS.map((g) => ({ ...g })),
         payouts: []
       };
     }
@@ -1679,7 +1888,7 @@
     }
 
     function getClusterForTab(tabKey) {
-      if (tabKey === "overview" || tabKey === "backlog" || tabKey === "routines") {
+      if (tabKey === "overview" || tabKey === "backlog" || tabKey === "routines" || tabKey === "squad-goals") {
         return "household";
       }
       if (tabKey.startsWith("member:")) {
@@ -1771,7 +1980,8 @@
       const list = [
         { key: "overview", label: "👥 Overview" },
         { key: "backlog", label: "📋 SquadBacklog" },
-        { key: "routines", label: "🔁 RoutineResponsibilities" }
+        { key: "routines", label: "🔁 RoutineResponsibilities" },
+        { key: "squad-goals", label: "🎯 SquadGoals" }
       ];
       state.members.forEach((m) => {
         list.push({
@@ -1826,7 +2036,8 @@
         subTabs = [
           { key: "overview", label: "Overview" },
           { key: "backlog", label: "SquadBacklog" },
-          { key: "routines", label: "RoutineResponsibilities" }
+          { key: "routines", label: "RoutineResponsibilities" },
+          { key: "squad-goals", label: "SquadGoals" }
         ];
       } else if (activeCluster === "members") {
         trayLabel.textContent = "↳ Squad Players";
@@ -1896,6 +2107,9 @@
       } else if (state.activeTab === "routines") {
         bannerTitle.textContent = "🔁 RoutineResponsibilities";
         bannerTag.textContent = "Master Recurring List";
+      } else if (state.activeTab === "squad-goals") {
+        bannerTitle.textContent = "🎯 SquadGoals";
+        bannerTag.textContent = "Shared Squad Targets";
       } else if (state.activeTab.startsWith("member:")) {
         const m = getActiveMember();
         bannerTitle.textContent = `👤 ${getMemberDisplayName(m)}`;
@@ -1914,6 +2128,8 @@
         state.activeTab === "backlog" ? "flex" : "none";
       document.getElementById("view-routines").style.display =
         state.activeTab === "routines" ? "flex" : "none";
+      document.getElementById("view-squad-goals").style.display =
+        state.activeTab === "squad-goals" ? "flex" : "none";
       document.getElementById("view-member").style.display =
         state.activeTab.startsWith("member:") ? "flex" : "none";
       document.getElementById("view-add-member").style.display =
@@ -2397,6 +2613,185 @@
         historyEl.appendChild(ul);
       }
 
+      // SquadGoals List
+      const sgList = document.getElementById("squad-goals-list");
+      sgList.innerHTML = "";
+      document.getElementById("squad-goals-count").textContent =
+        state.squadGoals.length === 1 ? "1 goal" : `${state.squadGoals.length} goals`;
+
+      if (state.squadGoals.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "log-empty";
+        empty.textContent = "No SquadGoals yet. Add a shared target above!";
+        sgList.appendChild(empty);
+      } else {
+        state.squadGoals.forEach((goal) => {
+          const pct = goal.targetCents > 0 ? Math.min(100, Math.round((goal.savedCents / goal.targetCents) * 100)) : 0;
+          const card = document.createElement("div");
+          card.className = "template-item";
+
+          const top = document.createElement("div");
+          top.className = "template-top";
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "template-title-wrap";
+          const title = document.createElement("strong");
+          title.textContent = goal.name;
+          titleWrap.appendChild(title);
+          if (goal.note) {
+            const notePill = document.createElement("span");
+            notePill.className = "pill pill-time";
+            notePill.textContent = goal.note;
+            titleWrap.appendChild(notePill);
+          }
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            state.squadGoals = state.squadGoals.filter((g) => g.id !== goal.id);
+            saveState();
+            render();
+          });
+          top.appendChild(titleWrap);
+          top.appendChild(delBtn);
+          card.appendChild(top);
+
+          const wrap = document.createElement("div");
+          wrap.className = "journey-track-wrap";
+          const track = document.createElement("div");
+          track.className = "journey-track";
+          const fill = document.createElement("div");
+          fill.className = "journey-fill";
+          fill.style.width = `${pct}%`;
+          const marker = document.createElement("div");
+          marker.className = "journey-marker";
+          marker.style.left = `${pct}%`;
+          marker.textContent = "👥";
+          const finish = document.createElement("span");
+          finish.className = "journey-finish";
+          finish.textContent = "🏁";
+          track.appendChild(fill);
+          track.appendChild(marker);
+          track.appendChild(finish);
+          const stats = document.createElement("div");
+          stats.className = "journey-stats";
+          stats.innerHTML = `<span>${formatCents(goal.savedCents)} saved</span><span>${pct}% of ${formatCents(goal.targetCents)}</span>`;
+          wrap.appendChild(track);
+          wrap.appendChild(stats);
+          card.appendChild(wrap);
+
+          const row = document.createElement("div");
+          row.className = "template-assign-row";
+          [500, 1000, 2500].forEach((cents) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-secondary";
+            btn.textContent = `+${formatCents(cents)} from Pool`;
+            btn.disabled = state.funFundCents < cents;
+            btn.addEventListener("click", () => {
+              state.funFundCents -= cents;
+              goal.savedCents += cents;
+              saveState();
+              render();
+              showToast(`Allocated ${formatCents(cents)} to "${goal.name}"!`);
+            });
+            row.appendChild(btn);
+          });
+          card.appendChild(row);
+          sgList.appendChild(card);
+        });
+      }
+
+      // Player Sub-Tab & PlayerGoals
+      document.getElementById("player-tab-tasks").classList.toggle("active", playerSubTab === "tasks");
+      document.getElementById("player-tab-goals").classList.toggle("active", playerSubTab === "goals");
+      document.getElementById("player-tasks-section").style.display = playerSubTab === "tasks" ? "flex" : "none";
+      document.getElementById("player-goals-section").style.display = playerSubTab === "goals" ? "flex" : "none";
+
+      document.getElementById("player-goal-heading").textContent = `Add PlayerGoal for ${activeName}`;
+      document.getElementById("player-goals-list-heading").textContent = `${activeName}'s PlayerGoals Journey`;
+
+      const playerIndex = state.members.findIndex((m) => m.slotId === activeMember.slotId);
+      const playerIcon = activeMember.icon || DEFAULT_PLAYER_ICONS[Math.max(0, playerIndex) % DEFAULT_PLAYER_ICONS.length];
+      const memberGoals = state.playerGoals.filter((g) => g.memberSlotId === activeMember.slotId);
+
+      const pgList = document.getElementById("player-goals-list");
+      pgList.innerHTML = "";
+      document.getElementById("player-goals-count").textContent =
+        memberGoals.length === 1 ? "1 goal" : `${memberGoals.length} goals`;
+
+      if (memberGoals.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "log-empty";
+        empty.textContent = `No personal goals for ${activeName} yet. Add one above!`;
+        pgList.appendChild(empty);
+      } else {
+        memberGoals.forEach((goal) => {
+          const pct = goal.targetCents > 0 ? Math.min(100, Math.round((goal.savedCents / goal.targetCents) * 100)) : 0;
+          const card = document.createElement("div");
+          card.className = "template-item";
+
+          const top = document.createElement("div");
+          top.className = "template-top";
+          const title = document.createElement("strong");
+          title.textContent = goal.name;
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            state.playerGoals = state.playerGoals.filter((g) => g.id !== goal.id);
+            saveState();
+            render();
+          });
+          top.appendChild(title);
+          top.appendChild(delBtn);
+          card.appendChild(top);
+
+          const wrap = document.createElement("div");
+          wrap.className = "journey-track-wrap";
+          const track = document.createElement("div");
+          track.className = "journey-track";
+          const fill = document.createElement("div");
+          fill.className = "journey-fill";
+          fill.style.width = `${pct}%`;
+          const marker = document.createElement("div");
+          marker.className = "journey-marker";
+          marker.style.left = `${pct}%`;
+          marker.textContent = playerIcon;
+          const finish = document.createElement("span");
+          finish.className = "journey-finish";
+          finish.textContent = "🏁";
+          track.appendChild(fill);
+          track.appendChild(marker);
+          track.appendChild(finish);
+          const stats = document.createElement("div");
+          stats.className = "journey-stats";
+          stats.innerHTML = `<span>${formatCents(goal.savedCents)} saved</span><span>${pct}% of ${formatCents(goal.targetCents)}</span>`;
+          wrap.appendChild(track);
+          wrap.appendChild(stats);
+          card.appendChild(wrap);
+
+          const row = document.createElement("div");
+          row.className = "template-assign-row";
+          [100, 500, 1000].forEach((cents) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-secondary";
+            btn.textContent = `+${formatCents(cents)} Saved`;
+            btn.addEventListener("click", () => {
+              goal.savedCents += cents;
+              saveState();
+              render();
+              showToast(`+${formatCents(cents)} toward "${goal.name}"!`);
+            });
+            row.appendChild(btn);
+          });
+          card.appendChild(row);
+          pgList.appendChild(card);
+        });
+      }
+
       updateRewardPreview();
     }
 
@@ -2865,6 +3260,78 @@
     document.getElementById("show-ct-tip-checkbox").addEventListener("change", (e) => {
       state.settings.showCtTip = e.target.checked;
       saveState();
+      render();
+    });
+
+    function wireCurrencyField(inputEl) {
+      inputEl.addEventListener("focus", () => {
+        if (parseCurrencyValue(inputEl.value) === 0) inputEl.value = "";
+      });
+      inputEl.addEventListener("blur", () => {
+        inputEl.value = "$" + parseCurrencyValue(inputEl.value).toFixed(2);
+      });
+    }
+
+    const squadGoalTargetInput = document.getElementById("squad-goal-target");
+    const playerGoalTargetInput = document.getElementById("player-goal-target");
+    wireCurrencyField(squadGoalTargetInput);
+    wireCurrencyField(playerGoalTargetInput);
+
+    document.getElementById("squad-goal-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameInput = document.getElementById("squad-goal-name");
+      const noteInput = document.getElementById("squad-goal-note");
+      const name = nameInput.value.trim();
+      const targetDollars = parseCurrencyValue(squadGoalTargetInput.value);
+      if (!name || targetDollars <= 0) {
+        showToast("Enter a goal name and positive target amount.");
+        return;
+      }
+      state.squadGoals.unshift({
+        id: "sg-" + Date.now(),
+        name,
+        note: noteInput.value.trim(),
+        targetCents: Math.round(targetDollars * 100),
+        savedCents: 0
+      });
+      nameInput.value = "";
+      noteInput.value = "";
+      squadGoalTargetInput.value = "$0.00";
+      saveState();
+      render();
+      showToast(`Added SquadGoal "${name}"!`);
+    });
+
+    document.getElementById("player-goal-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameInput = document.getElementById("player-goal-name");
+      const name = nameInput.value.trim();
+      const targetDollars = parseCurrencyValue(playerGoalTargetInput.value);
+      if (!name || targetDollars <= 0) {
+        showToast("Enter a goal name and positive target amount.");
+        return;
+      }
+      const activeMember = getActiveMember();
+      state.playerGoals.unshift({
+        id: "pg-" + Date.now(),
+        memberSlotId: activeMember.slotId,
+        name,
+        targetCents: Math.round(targetDollars * 100),
+        savedCents: 0
+      });
+      nameInput.value = "";
+      playerGoalTargetInput.value = "$0.00";
+      saveState();
+      render();
+      showToast(`Added PlayerGoal "${name}"!`);
+    });
+
+    document.getElementById("player-tab-tasks").addEventListener("click", () => {
+      playerSubTab = "tasks";
+      render();
+    });
+    document.getElementById("player-tab-goals").addEventListener("click", () => {
+      playerSubTab = "goals";
       render();
     });
 
