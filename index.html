@@ -373,6 +373,100 @@
       color: var(--gold);
     }
 
+    /* 16-Bit Dynamic Animations (v0.1.5) */
+    @keyframes ctBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes coinPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); color: #fef08a; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes floatBurst {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); }
+    }
+
+    @keyframes pixelConfetti {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(240deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .retro-hero img, .journey-marker { animation: none !important; }
+    }
+
+    .retro-hero img {
+      animation: ctBob 2.8s ease-in-out infinite;
+    }
+
+    .bank-pop {
+      animation: coinPop 0.38s ease;
+    }
+
+    .float-coin-fx {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 2px 0 #090814;
+      animation: floatBurst 0.85s ease-out forwards;
+    }
+
+    .confetti-bit {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      z-index: 9999;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: pixelConfetti 0.9s ease-out forwards;
+    }
+
+    .journey-marker.goal-complete {
+      border-color: #34d399;
+      background: #064e3b;
+      animation: ctBob 1.1s ease-in-out infinite;
+    }
+
+    .icon-picker-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .icon-choice-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .icon-choice-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
+
+    .icon-choice-btn.active {
+      border-color: var(--gold);
+      background: var(--surface-soft);
+      box-shadow: 0 2px 0 var(--gold);
+    }
+
     /* Journey Track & Goal Cards */
     .journey-track-wrap {
       margin: 10px 0 8px;
@@ -815,7 +909,7 @@
 
     .member-row {
       display: grid;
-      grid-template-columns: 78px 1fr 96px 1fr auto;
+      grid-template-columns: 74px 58px 1fr 90px 1fr auto;
       gap: 8px;
       align-items: center;
       padding: 8px;
@@ -1490,6 +1584,14 @@
         </div>
 
         <div id="player-goals-section" style="display:none;flex-direction:column;gap:16px;">
+          <section class="section-card" aria-label="Customize Player Icon">
+            <div class="section-title">
+              <span id="player-icon-heading">Customize Player Icon</span>
+              <span class="badge-count">Travels on your Journey</span>
+            </div>
+            <div class="icon-picker-row" id="player-icon-picker"></div>
+          </section>
+
           <section class="section-card" aria-label="Add Player Goal">
             <div class="section-title">
               <span id="player-goal-heading">Add PlayerGoal</span>
@@ -1726,7 +1828,7 @@
       }
     ];
 
-    const DEFAULT_PLAYER_ICONS = ["🪙", "⚡", "🌟", "🚀", "🎮", "🛡️", "🏆", "🦊", "🐉"];
+    const DEFAULT_PLAYER_ICONS = ["🪙", "⚡", "🌟", "🚀", "🎮", "🛡️", "🏆", "🦊", "🐉", "🦄", "🦁", "🎨", "⚽", "🎧", "💎", "🌈"];
 
     const DEFAULT_SQUAD_GOALS = [
       {
@@ -1874,6 +1976,37 @@
     }
 
     // --- 2. HELPERS ---
+    function getPlayerIcon(member) {
+      if (member && member.icon) return member.icon;
+      const idx = state.members.findIndex((m) => m.slotId === member?.slotId);
+      return DEFAULT_PLAYER_ICONS[Math.max(0, idx) % DEFAULT_PLAYER_ICONS.length];
+    }
+
+    function spawnCoinBurst(text) {
+      const el = document.createElement("div");
+      el.className = "float-coin-fx";
+      el.textContent = text;
+      el.style.left = "50%";
+      el.style.top = "42%";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    function spawnGoalConfetti() {
+      const colors = ["#fbbf24", "#34d399", "#38bdf8", "#fb7185", "#c084fc"];
+      for (let i = 0; i < 18; i++) {
+        const bit = document.createElement("div");
+        bit.className = "confetti-bit";
+        bit.style.left = "50%";
+        bit.style.top = "45%";
+        bit.style.backgroundColor = colors[i % colors.length];
+        bit.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 240)}px`);
+        bit.style.setProperty("--dy", `${Math.round((Math.random() - 0.7) * 200)}px`);
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 950);
+      }
+    }
+
     function getMemberDisplayName(member) {
       return member.name && member.name.trim() ? member.name.trim() : member.slotId;
     }
@@ -1986,7 +2119,7 @@
       state.members.forEach((m) => {
         list.push({
           key: `member:${m.slotId}`,
-          label: getMemberDisplayName(m),
+          label: `${getPlayerIcon(m)} ${getMemberDisplayName(m)}`,
           ageTag: m.playerType || (m.role === "child" ? "Child" : "Adult")
         });
       });
@@ -2043,7 +2176,7 @@
         trayLabel.textContent = "↳ Squad Players";
         subTabs = state.members.map((m) => ({
           key: `member:${m.slotId}`,
-          label: getMemberDisplayName(m),
+          label: `${getPlayerIcon(m)} ${getMemberDisplayName(m)}`,
           ageTag: m.playerType || (m.role === "child" ? "Child" : "Adult")
         }));
       } else {
@@ -2204,7 +2337,24 @@
         delBtn.disabled = state.members.length <= 1;
         delBtn.addEventListener("click", () => removeMemberSlot(member.slotId));
 
+        const iconSelect = document.createElement("select");
+        iconSelect.setAttribute("aria-label", `Icon for ${member.slotId}`);
+        const currentIcon = getPlayerIcon(member);
+        DEFAULT_PLAYER_ICONS.forEach((ic) => {
+          const opt = document.createElement("option");
+          opt.value = ic;
+          opt.textContent = ic;
+          if (ic === currentIcon) opt.selected = true;
+          iconSelect.appendChild(opt);
+        });
+        iconSelect.addEventListener("change", (e) => {
+          member.icon = e.target.value;
+          saveState();
+          render();
+        });
+
         row.appendChild(slotPill);
+        row.appendChild(iconSelect);
         row.appendChild(nameInput);
         row.appendChild(typeSelect);
         row.appendChild(ageSelect);
@@ -2664,7 +2814,7 @@
           fill.className = "journey-fill";
           fill.style.width = `${pct}%`;
           const marker = document.createElement("div");
-          marker.className = "journey-marker";
+          marker.className = "journey-marker" + (pct >= 100 ? " goal-complete" : "");
           marker.style.left = `${pct}%`;
           marker.textContent = "👥";
           const finish = document.createElement("span");
@@ -2693,6 +2843,8 @@
               goal.savedCents += cents;
               saveState();
               render();
+              spawnCoinBurst(`+🪙 ${formatCents(cents)}`);
+              if (goal.savedCents >= goal.targetCents) spawnGoalConfetti();
               showToast(`Allocated ${formatCents(cents)} to "${goal.name}"!`);
             });
             row.appendChild(btn);
@@ -2712,7 +2864,24 @@
       document.getElementById("player-goals-list-heading").textContent = `${activeName}'s PlayerGoals Journey`;
 
       const playerIndex = state.members.findIndex((m) => m.slotId === activeMember.slotId);
-      const playerIcon = activeMember.icon || DEFAULT_PLAYER_ICONS[Math.max(0, playerIndex) % DEFAULT_PLAYER_ICONS.length];
+      const playerIcon = getPlayerIcon(activeMember);
+      document.getElementById("player-icon-heading").textContent = `${activeName}'s Player Icon`;
+      const iconPicker = document.getElementById("player-icon-picker");
+      iconPicker.innerHTML = "";
+      DEFAULT_PLAYER_ICONS.forEach((ic) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "icon-choice-btn" + (ic === playerIcon ? " active" : "");
+        b.textContent = ic;
+        b.setAttribute("aria-label", `Choose icon ${ic}`);
+        b.addEventListener("click", () => {
+          activeMember.icon = ic;
+          saveState();
+          render();
+          showToast(`Updated ${activeName}'s icon to ${ic}!`);
+        });
+        iconPicker.appendChild(b);
+      });
       const memberGoals = state.playerGoals.filter((g) => g.memberSlotId === activeMember.slotId);
 
       const pgList = document.getElementById("player-goals-list");
@@ -2756,7 +2925,7 @@
           fill.className = "journey-fill";
           fill.style.width = `${pct}%`;
           const marker = document.createElement("div");
-          marker.className = "journey-marker";
+          marker.className = "journey-marker" + (pct >= 100 ? " goal-complete" : "");
           marker.style.left = `${pct}%`;
           marker.textContent = playerIcon;
           const finish = document.createElement("span");
@@ -2783,6 +2952,8 @@
               goal.savedCents += cents;
               saveState();
               render();
+              spawnCoinBurst(`+🪙 ${formatCents(cents)}`);
+              if (goal.savedCents >= goal.targetCents) spawnGoalConfetti();
               showToast(`+${formatCents(cents)} toward "${goal.name}"!`);
             });
             row.appendChild(btn);
@@ -2846,7 +3017,15 @@
       render();
 
       if (habit.status === "done") {
-        showToast(`+${formatCents(units * state.settings.coinageCents)} added!`);
+        const amt = formatCents(units * state.settings.coinageCents);
+        spawnCoinBurst(`+🪙 ${amt}`);
+        const bankAmt = document.getElementById("bank-dollars");
+        if (bankAmt) {
+          bankAmt.classList.remove("bank-pop");
+          void bankAmt.offsetWidth;
+          bankAmt.classList.add("bank-pop");
+        }
+        showToast(`+${amt} added!`);
       } else if (habit.status === "skipped") {
         showToast(`-${formatCents(units * state.settings.penaltyCents)} deducted.`);
       }
